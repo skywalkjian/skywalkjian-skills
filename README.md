@@ -11,4 +11,16 @@
 
 ## 安装
 
-将需要的 Skill 目录下的 `SKILL.md` 添加到你的 Claude Code 配置中即可使用。
+在终端中运行以下命令即可安装对应的 Skill：
+
+### experiment-report
+
+```bash
+claude skill add --name experiment-report https://github.com/skywalkjian/skywalkjian-skills/tree/main/experiment-report
+```
+
+### code-dissect
+
+```bash
+claude skill add --name code-dissect https://github.com/skywalkjian/skywalkjian-skills/tree/main/ai-code-dissect
+```
