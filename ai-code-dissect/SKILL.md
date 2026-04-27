@@ -77,9 +77,13 @@ project/
 
 用 Mermaid 流程图展示训练和推理的主线流程，节点是**文件名**，边标注数据流向或调用关系。
 
-训练流程和推理流程分别画。如果两者差异不大，可以合并但明确标注哪些步骤只在训练或推理时执行。
+**训练流程和推理流程必须分开画成两张独立的 Mermaid 图**，不要合并。即使两者有重叠的部分，也要各自独立完整地展示。
 
-这张图要让读者一眼看出："训练时数据从哪来、经过哪些文件、模型在哪定义、损失在哪算、怎么更新参数"。
+训练流程图要让读者一眼看出："数据从哪来、经过哪些文件、模型在哪定义、损失在哪算、怎么更新参数"。
+
+推理流程图要让读者一眼看出："输入从哪来、模型怎么加载、推理怎么执行、输出怎么后处理"。
+
+**训练流程：**
 
 ```mermaid
 graph TD
@@ -95,11 +99,32 @@ graph TD
     end
 ```
 
+**推理流程：**
+
+```mermaid
+graph TD
+    subgraph 推理流程
+        A[inference.py] -->|读取配置| B[config/default.yaml]
+        A -->|加载检查点| C[utils/checkpoint.py]
+        A -->|构建模型| D[models/encoder.py]
+        D --> E[models/decoder.py]
+        A -->|加载输入数据| F[data/dataset.py]
+        A -->|执行推理| G[models/model.py]
+        A -->|后处理 & 输出| H[utils/postprocess.py]
+    end
+```
+
 ### 四、函数/类级训练与推理流程（Mermaid）
 
 更细粒度的流程图，节点是**类名或函数名**，标注所在文件，展示实际的调用链。
 
-这张图应该能回答："当我执行 `python train.py` 时，代码依次调用了哪些类的哪些方法？"
+**训练和推理必须分开画成两张独立的 Mermaid 图。**
+
+训练流程图应该能回答："当我执行 `python train.py` 时，代码依次调用了哪些类的哪些方法？"
+
+推理流程图应该能回答："当我执行推理脚本时，代码依次调用了哪些类的哪些方法？"
+
+**训练流程：**
 
 ```mermaid
 graph TD
@@ -115,6 +140,23 @@ graph TD
         I -->|前向传播| J["Model.forward() — models/model.py"]
         I -->|计算损失| K["compute_loss() — losses/loss.py"]
         I -->|反向传播| L["loss.backward() + optimizer.step()"]
+    end
+```
+
+**推理流程：**
+
+```mermaid
+graph TD
+    subgraph 推理流程
+        A["main() — inference.py"] -->|解析参数| B["parse_args() — inference.py"]
+        A -->|加载模型| C["load_checkpoint() — utils/checkpoint.py"]
+        C -->|构建模型| D["build_model() — models/__init__.py"]
+        D --> E["Encoder() — models/encoder.py"]
+        D --> F["Decoder() — models/decoder.py"]
+        A -->|加载输入| G["load_input() — data/dataset.py"]
+        A -->|执行推理| H["Model.forward() — models/model.py"]
+        H -->|生成输出| I["generate() / decode() — models/model.py"]
+        A -->|后处理| J["postprocess() — utils/postprocess.py"]
     end
 ```
 
